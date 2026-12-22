@@ -1,4 +1,5 @@
-import { FiExternalLink, FiGithub } from 'react-icons/fi'
+import { useEffect, useState } from 'react'
+import { FiExternalLink, FiGithub, FiHeart } from 'react-icons/fi'
 import { Link } from 'react-router-dom'
 import { toProject } from '../../data/projects'
 import { paths } from '../../routes/paths'
@@ -14,6 +15,32 @@ const statusStyles = {
 export function ProjectCard({ project, index = 0 }) {
   const item = toProject(project)
   const detailsHref = paths.projectDetails(item.slug || item.id)
+  const likeKey = `portfolio-project-likes:${item.slug || item.id}`
+  const [likes, setLikes] = useState(0)
+  const [liked, setLiked] = useState(false)
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(likeKey) || '{}')
+      setLikes(Number.isFinite(saved.count) ? saved.count : 0)
+      setLiked(Boolean(saved.liked))
+    } catch {
+      setLikes(0)
+      setLiked(false)
+    }
+  }, [likeKey])
+
+  const toggleLike = () => {
+    const nextLiked = !liked
+    const nextLikes = Math.max(0, likes + (nextLiked ? 1 : -1))
+    setLiked(nextLiked)
+    setLikes(nextLikes)
+    try {
+      localStorage.setItem(likeKey, JSON.stringify({ count: nextLikes, liked: nextLiked }))
+    } catch {
+      // Keep the button usable when browser storage is unavailable.
+    }
+  }
 
   return (
     <article
@@ -21,7 +48,6 @@ export function ProjectCard({ project, index = 0 }) {
         'project-card group flex h-full flex-col overflow-hidden rounded-xl border border-border/70 bg-card/55 shadow-premium backdrop-blur-md',
         'transition duration-300 hover:-translate-y-1.5 hover:border-primary/45 hover:shadow-[0_22px_50px_hsl(var(--shadow)/0.22)]',
         'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
-        item.featured && 'ring-1 ring-primary/35',
       )}
       style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
     >
@@ -40,9 +66,25 @@ export function ProjectCard({ project, index = 0 }) {
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent opacity-80" />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-          {item.featured ? <Badge variant="success">Featured</Badge> : null}
+        <div className="absolute left-3 right-3 top-3 flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
           {item.category ? <Badge variant="accent">{item.category}</Badge> : null}
+          </div>
+          <button
+            type="button"
+            onClick={toggleLike}
+            aria-pressed={liked}
+            aria-label={`${liked ? 'Unlike' : 'Like'} ${item.title}; ${likes} ${likes === 1 ? 'like' : 'likes'}`}
+            className={cn(
+              'inline-flex min-w-14 items-center justify-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium shadow-sm backdrop-blur transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70',
+              liked
+                ? 'border-rose-400/50 bg-rose-500/15 text-rose-500'
+                : 'border-border/70 bg-bg/80 text-fg hover:border-rose-400/50 hover:text-rose-500',
+            )}
+          >
+            <FiHeart aria-hidden="true" className={liked ? 'fill-current' : ''} />
+            <span>{likes}</span>
+          </button>
         </div>
         {item.status ? (
           <span
