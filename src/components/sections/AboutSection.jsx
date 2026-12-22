@@ -43,12 +43,16 @@ const techCards = [
 
 export function AboutSection() {
   return (
-    <section id="about" className="py-16 sm:py-20">
+    <section id="about" className="relative py-20 sm:py-24">
       <Container>
+        <div className="mb-10 flex items-center gap-3" aria-hidden="true">
+          <span className="h-px w-10 bg-gradient-to-r from-primary to-accent" />
+          <span className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-fg">A little about me</span>
+        </div>
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
             <motion.h2
-              className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
+              className="text-4xl font-semibold tracking-tight text-fg sm:text-5xl"
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-100px' }}
@@ -57,7 +61,7 @@ export function AboutSection() {
               About <span className="text-gradient">Me</span>
             </motion.h2>
             <motion.p
-              className="mt-4 text-sm leading-relaxed text-muted-fg"
+              className="mt-5 max-w-xl border-l-2 border-primary/40 pl-5 text-base leading-7 text-muted-fg"
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-100px' }}
@@ -75,14 +79,14 @@ export function AboutSection() {
                 return (
                   <motion.div
                     key={t.title}
-                    className="glass rounded-2xl p-5 shadow-premium"
+                    className="glass group rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-premium"
                     initial={{ opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-80px' }}
                     transition={{ duration: 0.35, delay: idx * 0.06 }}
                   >
                     <div className="flex items-start gap-3">
-                      <div className="mt-0.5 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-muted/60 text-fg border border-border/60">
+                      <div className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-fg">
                         <Icon />
                       </div>
                       <div>
@@ -111,31 +115,23 @@ export function AboutSection() {
                 </div>
               </CardHeader>
               <CardBody>
-                <div className="grid gap-4 text-sm text-muted-fg">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-fg">Bachelor in Information Technology (BIT)</span>
-                      <span className="text-xs">2023 – Present</span>
-                    </div>
-                    <div className="mt-1 text-xs text-muted-fg">Himalayan Whitehouse College</div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-fg">+2 in Science</span>
-                      <span className="text-xs">2021 – 2023</span>
-                    </div>
-                    <div className="mt-1 text-xs text-muted-fg">Premier Int&apos;l College</div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-fg">School Leaving Certificate (SLC)</span>
-                      <span className="text-xs">2008 – 2021</span>
-                    </div>
-                    <div className="mt-1 text-xs text-muted-fg">Shree Birendra Jyoti Secondary School</div>
-                  </div>
-                </div>
+                <ol className="relative ml-2 grid gap-5 border-l border-primary/25 pl-5 text-sm">
+                  {[
+                    { degree: 'Bachelor in Information Technology (BIT)', school: 'Himalayan Whitehouse College', years: '2023 – Present', current: true },
+                    { degree: '+2 in Science', school: "Premier Int'l College", years: '2021 – 2023' },
+                    { degree: 'School Leaving Certificate (SLC)', school: 'Shree Birendra Jyoti Secondary School', years: '2008 – 2021' },
+                  ].map((item) => (
+                    <li key={item.degree} className="relative">
+                      <span className={`absolute -left-[1.58rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-bg ${item.current ? 'bg-primary ring-4 ring-primary/15' : 'bg-muted-fg/50'}`} aria-hidden="true" />
+                      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                        <span className="font-semibold leading-snug text-fg">{item.degree}</span>
+                        <span className="shrink-0 rounded-full border border-border/60 bg-muted/30 px-2 py-0.5 text-[11px] text-muted-fg">{item.years}</span>
+                      </div>
+                      <div className="mt-1 text-xs leading-relaxed text-muted-fg">{item.school}</div>
+                      {item.current ? <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />Currently studying</div> : null}
+                    </li>
+                  ))}
+                </ol>
               </CardBody>
             </Card>
 
